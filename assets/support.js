@@ -129,7 +129,7 @@ function renderCustomerPage(main, route) {
       <label>Your message<textarea name="message" rows="4" maxlength="2000" required></textarea></label>
       <p>The button opens a draft in your email app. Send the draft there to reach ATN.</p>
       <button class="button dark">Open email draft</button><p id="support-message" role="status"></p>
-      </form><div class="support-form"><h2>Email ATN</h2><p><a href="mailto:${support}">${support}</a></p>
+      </form><div class="support-form"><h2>Contact ATN</h2><p><a href="mailto:${support}">${support}</a><br><a href="tel:+17473026711">(747) 302-6711</a></p>
       <ul class="service-list"><li>For order help, send from the email you used at checkout and include your order reference.</li><li>For a damaged or incorrect item, attach photos of the piece and packaging.</li><li>For a sizing question, include the product link and the sizes you’re comparing.</li></ul>
       <p>Keep card numbers and security codes out of your message.</p>
       <h2>Hours</h2><p>Monday to Friday, 10am to 5pm Central Time. Expect a reply in 1–2 business days.</p>

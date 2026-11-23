@@ -179,6 +179,9 @@ ul{margin:0;padding-left:1.2em}
 .footer-socials>a{display:grid;place-items:center;width:46px;height:46px;border:1px solid #8b887e}
 .footer-socials>a:hover{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
 .footer-socials svg{width:21px;height:21px}
+.footer-phone{margin:0 0 14px;font:600 1rem/1.4 var(--body);color:#d8d5cc}
+.footer-phone a{color:var(--white);font-weight:800;text-underline-offset:3px}
+.footer-phone a:hover{color:var(--yellow)}
 .footer-trademark{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 13px;padding:10px 13px;margin-bottom:16px;width:fit-content;max-width:100%;border:1px solid #8b887e;color:var(--yellow);font:600 .85rem/1.35 var(--mono);text-decoration:none}
 .footer-trademark strong{font-family:var(--body);font-size:1rem;color:var(--white)}
 .footer-trademark sup{font-size:.68em}
