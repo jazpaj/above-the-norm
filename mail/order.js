@@ -19,6 +19,7 @@ function priceOrder(body, catalog) {
   const name = text(body.name, 150), first = name.split(" ")[0], phone = text(body.phone, 40);
   const address1 = text(ship.line1, 200), city = text(ship.city, 100), state = text(ship.state, 40), zip = text(ship.postalCode, 10);
   if (!name || !address1 || !city || !state || !zip) return { error: "A complete shipping address is required." };
+  if (phone.replace(/\D/g, "").length < 7) return { error: "A phone number is required." };
   if (body.acceptedTerms !== true) return { error: "Please accept the Terms of Service." };
   if (!Array.isArray(body.items) || !body.items.length || body.items.length > 30) return { error: "The order has no items." };
 
@@ -179,7 +180,7 @@ function notice(subject, rows) {
 function sampleOrder(to, first) {
   first = text(first, 80) || "Sample";
   return {
-    email: to, first, name: first + " Customer", phone: "", address1: "6122 Sterling Ave", address2: "",
+    email: to, first, name: first + " Customer", phone: "(816) 555-0142", address1: "6122 Sterling Ave", address2: "",
     city: "Raytown", state: "MO", zip: "64133", cityLine: "Raytown, MO 64133", country: "United States",
     items: [
       { id: "atn-angels-hoodie-sky-blue", image: "assets/products/atn-angels-hoodie-sky-blue-1.webp", name: "ATN Angels Hoodie", color: "Sky Blue", size: "L", qty: 1, unit: 75, total: 75 },

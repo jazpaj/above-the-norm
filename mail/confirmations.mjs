@@ -140,7 +140,7 @@ function render(model, options) {
   model.sections.map(section => box(section.items ? items(section) : section.money ? amounts(section) : fields(section))).join('')+
   box((model.note ? '<p style="margin:0 0 18px;font:400 15px/1.55 '+type+';">'+escape(model.note)+'</p>' : '')+
   '<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td bgcolor="'+palette.ink+'" style="mso-padding-alt:12px 16px;"><a href="'+escape(cta.url)+'" style="display:inline-block;background:'+palette.ink+';color:#ffffff;padding:12px 16px;text-decoration:none;font:800 14px/1.2 '+type+';">'+escape(cta.label)+'</a></td></tr></table>'+
-  (model.kind === 'alert' ? '<p style="margin:15px 0 24px;font:400 14px/1.6 '+type+';color:'+palette.muted+';">Sent automatically by '+escape(new URL(shop).host)+' when an order is placed.</p>'
+  (model.kind === 'alert' ? '<div style="height:24px;line-height:24px;font-size:0;">&nbsp;</div>'
     : '<p style="margin:15px 0 24px;font:400 14px/1.6 '+type+';">Questions? <a href="'+escape(emailHref)+'" style="color:'+palette.ink+';word-break:break-word;">'+escape(supportEmail)+'</a>'+ctaSecondary+'</p>'))+
   '<tr><td class="pad" bgcolor="'+palette.ink+'" style="padding:18px 30px;color:#ffffff;"><p style="margin:0 0 8px;font:700 12px/1.35 '+mono+';letter-spacing:.65px;color:'+palette.lime+';">REFUSE TO BE NORMAL.</p>'+
   '<p style="margin:0;font:400 13px/1.6 '+type+';">Above The Norm LLC &nbsp;·&nbsp; <a href="'+shop+'/privacy/" style="color:#ffffff;">Privacy</a> &nbsp;·&nbsp; <a href="'+shop+'/terms/" style="color:#ffffff;">Terms</a></p></td></tr></table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>\n';
@@ -236,7 +236,7 @@ export function orderAlert(order, options) {
     {title:'Customer', rows:labeled([
       valueRow('Name',customerName),
       valueRow('Email',email),
-      valueRow('Phone',order.customer.phone),
+      valueRow('Phone',order.customer.phone || 'Not provided'),
       valueRow('Order placed',dateText(order.placedAt,timeZone))
     ])},
     {title:'Items to pack', items:cards},
