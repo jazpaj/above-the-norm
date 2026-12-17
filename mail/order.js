@@ -203,4 +203,4 @@ function sampleOrder(to, first) {
   };
 }
 
-module.exports = { orderNumber, itemImage, mailService, alertTo, priceOrder, renderEmail, renderAlert, sendConfirmation, sampleOrder, orderDate, sendMail, notice };
+module.exports = { orderNumber, mailService, alertTo, priceOrder, renderEmail, renderAlert, sendConfirmation, sampleOrder, orderDate, sendMail, notice };

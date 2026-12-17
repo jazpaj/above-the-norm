@@ -105,7 +105,7 @@ function renderCheckout(main) {
         <h2 id="checkout-payment-title" tabindex="-1">Payment</h2>
         <div id="payment-box" aria-labelledby="checkout-payment-title">
           <div class="checkout-payment-placeholder">
-            <p>You’ll pay on Stripe’s secure checkout page, then come back here for your order confirmation. Your card details go to Stripe and are never stored by ATN.</p>
+            <p>Your card details appear here after you continue. Payments are processed securely by Stripe, and ATN never sees or stores your card number.</p>
           </div>
         </div>
         <div id="checkout-payment-actions">
@@ -129,7 +129,6 @@ function renderCheckout(main) {
   const edit=$('#checkout-edit'), editStatus=$('#checkout-edit-status');
   const paymentPlaceholder=$('.checkout-payment-placeholder',paymentBox);
   let previousDetails='', attemptId='';
-  if (new URLSearchParams(location.search).get('payment')==='canceled') status.textContent='Payment wasn’t completed, so you weren’t charged. Your bag is saved.';
   let payment;
 
   function lockReview(locked) {
@@ -173,13 +172,14 @@ function renderCheckout(main) {
       previousDetails=details;
     }
     lockReview(true);
-    status.textContent='Taking you to secure payment…';
+    status.textContent='Loading the secure card form…';
     try {
       paymentPlaceholder.remove();
       payment=await checkoutPayment.mount(paymentBox,{...fields,id:attemptId});
       try {sessionStorage.setItem('atn-pending-order',JSON.stringify({id:attemptId,bag:JSON.stringify(fields.items)}));} catch {}
       actions.hidden=true;
       editArea.hidden=false;
+      status.textContent='';
       $('#checkout-payment-title').focus();
     } catch (error) {
       paymentBox.replaceChildren(paymentPlaceholder);
@@ -213,15 +213,17 @@ function renderCheckout(main) {
   });
 }
 
-// Back from Stripe: /checkout/complete/?session_id=cs_... The server only returns the order once Stripe
-// reports it paid; the bag is cleared then, and not before.
+// After paying: /checkout/complete/?payment_intent=pi_...&payment_intent_client_secret=... (also where a
+// bank's security check returns to). The server only returns the order once Stripe reports it paid; the
+// bag is cleared then, and not before.
 async function renderOrderStatus(main) {
-  const sessionId=new URLSearchParams(location.search).get('session_id');
-  if (sessionId) {
+  const params=new URLSearchParams(location.search);
+  const paymentIntent=params.get('payment_intent'), clientSecret=params.get('payment_intent_client_secret');
+  if (paymentIntent && clientSecret) {
     main.innerHTML=pageIntro('','Confirming your payment…','This takes a few seconds.',true);
     for (let attempt=0; attempt<3; attempt++) {
       try {
-        const response=await fetch('/api/order-status',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sessionId})});
+        const response=await fetch('/api/order-status',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({paymentIntent,clientSecret})});
         const result=await response.json().catch(()=>({}));
         if (response.ok && result.paid && result.order) {
           try {sessionStorage.setItem('atn_last_order',JSON.stringify(result.order));} catch {}
@@ -229,8 +231,8 @@ async function renderOrderStatus(main) {
           history.replaceState(null,'',location.pathname);
           break;
         }
-        if (response.ok && result.status==='open') {
-          main.innerHTML=pageIntro('','Payment not finished.','',true)+`<div class="content-width service-page"><p>Your payment wasn’t completed, so you haven’t been charged. Your bag is saved.</p><a class="button dark" href="/checkout/">Return to checkout</a></div>`;
+        if (response.ok && result.status && result.status!=='processing') {
+          main.innerHTML=pageIntro('','Payment not finished.','',true)+`<div class="content-width service-page"><p>Your payment didn’t go through, so you haven’t been charged. Your bag is saved.</p><a class="button dark" href="/checkout/">Return to checkout</a></div>`;
           return;
         }
       } catch {}

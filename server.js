@@ -3,7 +3,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { priceOrder, sendConfirmation, sampleOrder, orderDate, sendMail, notice, alertTo, mailService, orderNumber, itemImage } = require("./mail/order");
+const { priceOrder, sendConfirmation, sampleOrder, orderDate, sendMail, notice, alertTo, mailService, orderNumber } = require("./mail/order");
 const stripe = require("./mail/stripe");
 
 const ROOT = __dirname;
@@ -125,11 +125,11 @@ function tokenOk(req) {
   return want.length >= 16 && crypto.timingSafeEqual(hash(want), hash(req.headers["x-send-token"] || ""));
 }
 
-const SITE = () => (process.env.SITE_URL || "https://abovethenorm.us").replace(/\/$/, "");
 const summary = (order, number) => ({ ...order, number, date: orderDate(new Date()) });
 
-// Checkout posts here. With STRIPE_SECRET_KEY set, the order is priced here and the customer is sent to
-// Stripe's payment page; the emails go out only once Stripe confirms payment (see fulfil below).
+// Checkout posts here. With STRIPE_SECRET_KEY set, the order is priced here and a Stripe PaymentIntent is
+// created for that exact amount; the checkout page then shows Stripe's card fields. The emails go out
+// only once Stripe confirms payment (see fulfil below).
 // Without it, the order is emailed straight away as "received" and nothing is charged.
 async function placeOrder(req, res) {
   if (!CATALOG.ordersLive) return json(res, 503, { ok: false, error: "Online orders aren't open yet." });
@@ -140,60 +140,68 @@ async function placeOrder(req, res) {
   const order = priceOrder(body, CATALOG);
   if (order.error) return json(res, 422, { ok: false, error: order.error });
   if (stripe.enabled()) {
-    const number = orderNumber(new Date());
-    const session = await stripe.createSession({ order, body, number, site: SITE(), image: itemImage });
-    return json(res, 200, { ok: true, redirect: session.url, order_number: number });
+    if (!stripe.publishableKey()) {
+      console.error("STRIPE_PUBLISHABLE_KEY isn't set");
+      return json(res, 503, { ok: false, error: "Card payments are temporarily unavailable. Your bag is saved." });
+    }
+    // The same checkout attempt always gets the same order number, so a retry reuses its PaymentIntent.
+    const attempt = /^[A-Za-z0-9-]{8,64}$/.test(String(body.id || "")) ? body.id : "";
+    const now = new Date();
+    const number = attempt ? "ATN-" + now.toISOString().slice(2, 10).replace(/-/g, "") + "-" + crypto.createHash("sha256").update(attempt).digest("hex").slice(0, 4).toUpperCase() : orderNumber(now);
+    const intent = await stripe.createIntent({ order, body, number, attempt });
+    return json(res, 200, { ok: true, payment: { clientSecret: intent.client_secret, publishableKey: stripe.publishableKey(), amount: intent.amount }, order_number: number });
   }
   const { number, alertError } = await sendConfirmation(order);
   json(res, 200, { ok: true, order_number: number, alert_sent: !alertError, sent_with: mailService(), total: order.total, order: { ...order, number, date: orderDate(new Date()) } });
 }
 
-// Sends both order emails for a paid Checkout Session, once. Stripe can deliver the same webhook more
+// Sends both order emails for a succeeded PaymentIntent, once. Stripe can deliver the same webhook more
 // than once and the thank-you page asks too, so a flag on the PaymentIntent records that it's done.
 const fulfilling = new Map();
-function fulfil(session) {
-  if (!fulfilling.has(session.id)) {
-    fulfilling.set(session.id, (async () => {
-      const full = session.payment_intent && session.payment_intent.latest_charge !== undefined ? session : await stripe.getSession(session.id);
-      const { number, body } = stripe.unpackOrder(full.metadata || {});
+function fulfil(intentId) {
+  if (!fulfilling.has(intentId)) {
+    fulfilling.set(intentId, (async () => {
+      const pi = await stripe.getIntent(intentId);
+      if (pi.status !== "succeeded") throw new Error("payment " + intentId + " is " + pi.status);
+      const { number, body } = stripe.unpackOrder(pi.metadata || {});
       const order = priceOrder(body, CATALOG);
       if (order.error) throw new Error("order " + number + " can't be rebuilt: " + order.error);
-      const paid = stripe.paymentDetails(full);
+      const paid = stripe.paymentDetails(pi);
       if (!paid.emailed) {
         const { alertError } = await sendConfirmation(order, { number, paid });
         if (alertError) console.error("order alert for " + number + " failed:", alertError);
         await stripe.markEmailed(paid.intent, number);
       }
       return { order, number };
-    })().finally(() => setTimeout(() => fulfilling.delete(session.id), 600000)));
+    })().catch((err) => { fulfilling.delete(intentId); throw err; })
+      .finally(() => setTimeout(() => fulfilling.delete(intentId), 600000)));
   }
-  return fulfilling.get(session.id);
+  return fulfilling.get(intentId);
 }
 
-// Stripe calls this when a Checkout Session completes. Set up in Stripe: Developers > Webhooks,
-// endpoint https://abovethenorm.us/api/stripe-webhook, event checkout.session.completed.
+// Stripe calls this when a payment succeeds. Set up in Stripe: Workbench > Webhooks, endpoint
+// https://abovethenorm.us/api/stripe-webhook, event payment_intent.succeeded.
 async function stripeWebhook(req, res) {
   const raw = await readRaw(req, 1048576).catch(() => null);
   if (raw === null || !stripe.verifyWebhook(raw, req.headers["stripe-signature"])) return json(res, 400, { error: "Invalid signature." });
   const event = JSON.parse(raw);
-  const session = event.data && event.data.object;
-  if ((event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") && session.payment_status === "paid") {
-    await fulfil(session);
-  }
+  const pi = event.data && event.data.object;
+  if (event.type === "payment_intent.succeeded" && pi && pi.metadata && pi.metadata.atn_order) await fulfil(pi.id);
   json(res, 200, { received: true });
 }
 
-// The thank-you page asks for the order behind a Checkout Session. Only a paid session returns it.
+// The thank-you page asks for the order behind a payment, proving it's the same browser with the
+// PaymentIntent's client secret. Only a succeeded payment returns the order.
 async function orderStatus(req, res) {
   if (!stripe.enabled()) return json(res, 404, { ok: false });
   if (!sameOrigin(req)) return json(res, 403, { ok: false, error: "Forbidden." });
   if (tooMany(req, "status")) return json(res, 429, { ok: false, error: "Too many attempts. Please try again later." });
   const body = await readJson(req).catch(() => ({}));
-  if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(String(body.sessionId || ""))) return json(res, 400, { ok: false, error: "Unknown order." });
-  const session = await stripe.getSession(body.sessionId).catch(() => null);
-  if (!session) return json(res, 404, { ok: false, error: "Unknown order." });
-  if (session.payment_status !== "paid") return json(res, 200, { ok: true, paid: false, status: session.status });
-  const { order, number } = await fulfil(session);
+  if (!/^pi_[A-Za-z0-9]{10,100}$/.test(String(body.paymentIntent || ""))) return json(res, 400, { ok: false, error: "Unknown order." });
+  const pi = await stripe.getIntent(body.paymentIntent).catch(() => null);
+  if (!pi || !stripe.ownsIntent(pi, body.clientSecret)) return json(res, 404, { ok: false, error: "Unknown order." });
+  if (pi.status !== "succeeded") return json(res, 200, { ok: true, paid: false, status: pi.status });
+  const { order, number } = await fulfil(pi.id);
   json(res, 200, { ok: true, paid: true, order: summary(order, number) });
 }
 

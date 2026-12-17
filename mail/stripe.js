@@ -1,11 +1,15 @@
-// Stripe Checkout: the customer pays on Stripe's hosted page, and the order is only confirmed (and
-// emailed) once Stripe reports the payment as paid. No dependencies: Stripe's REST API over fetch.
-// Settings: STRIPE_SECRET_KEY (sk_live_... or sk_test_...) and STRIPE_WEBHOOK_SECRET (whsec_...).
+// Stripe card payments on our own checkout page (Stripe's Payment Element). The server prices the
+// order and creates a PaymentIntent for that exact amount; the browser shows Stripe's card fields and
+// confirms it. Card numbers go straight from the browser to Stripe and never reach this server.
+// The order is only emailed once Stripe reports the payment as succeeded.
+// Settings: STRIPE_SECRET_KEY (sk_live_...), STRIPE_PUBLISHABLE_KEY (pk_live_...) and
+// STRIPE_WEBHOOK_SECRET (whsec_...). No dependencies: Stripe's REST API over fetch.
 const crypto = require("crypto");
 
 const enabled = () => Boolean(process.env.STRIPE_SECRET_KEY);
+const publishableKey = () => process.env.STRIPE_PUBLISHABLE_KEY || "";
 
-// Stripe takes form-encoded bodies with nested keys: line_items[0][price_data][currency]=usd
+// Stripe takes form-encoded bodies with nested keys: shipping[address][city]=Raytown
 function encode(value, prefix, out) {
   if (value === undefined || value === null) return out;
   if (typeof value === "object") {
@@ -16,14 +20,12 @@ function encode(value, prefix, out) {
   return out;
 }
 
-async function stripe(method, endpoint, params) {
+async function stripe(method, endpoint, params, idempotencyKey) {
   const body = method === "GET" ? null : encode(params || {}, "", new URLSearchParams());
   const query = method === "GET" && params ? "?" + encode(params, "", new URLSearchParams()) : "";
-  const res = await fetch("https://api.stripe.com/v1/" + endpoint + query, {
-    method,
-    headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": "2024-06-20" },
-    body
-  });
+  const headers = { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": "2024-06-20" };
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
+  const res = await fetch("https://api.stripe.com/v1/" + endpoint + query, { method, headers, body });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error("Stripe: " + ((data.error && data.error.message) || res.status));
@@ -33,22 +35,7 @@ async function stripe(method, endpoint, params) {
   return data;
 }
 
-// The welcome offer as a Stripe coupon, created once and reused.
-const coupons = new Map();
-async function couponFor(code, pct) {
-  const id = "ATN-" + code + "-" + pct;
-  if (coupons.has(id)) return id;
-  try {
-    await stripe("GET", "coupons/" + encodeURIComponent(id));
-  } catch (e) {
-    if (e.status !== 404) throw e;
-    await stripe("POST", "coupons", { id, percent_off: pct, duration: "once", name: code + " · " + pct + "% off" });
-  }
-  coupons.set(id, true);
-  return id;
-}
-
-// Everything needed to rebuild the order after payment, kept on the Checkout Session itself, so no
+// Everything needed to rebuild the order after payment, kept on the PaymentIntent itself, so no
 // database is needed. Stripe allows 50 keys of up to 500 characters each.
 function packOrder(body, number) {
   const ship = body.shippingAddress || {};
@@ -79,40 +66,34 @@ function unpackOrder(meta) {
 
 const cents = (v) => Math.round(v * 100);
 
-async function createSession({ order, body, number, site, image }) {
-  const params = {
-    mode: "payment",
-    success_url: site + "/checkout/complete/?session_id={CHECKOUT_SESSION_ID}",
-    cancel_url: site + "/checkout/?payment=canceled",
-    customer_email: order.email,
-    client_reference_id: number,
-    billing_address_collection: "auto",
-    expires_at: Math.floor(Date.now() / 1000) + 3600,
-    line_items: order.items.map((i) => ({
-      quantity: i.qty,
-      price_data: { currency: "usd", unit_amount: cents(i.unit), product_data: { name: i.name + " · " + i.variant, images: [image(i)] } }
-    })),
-    shipping_options: [{
-      shipping_rate_data: {
-        type: "fixed_amount", fixed_amount: { amount: cents(order.shipping), currency: "usd" },
-        display_name: order.ship === "express" ? "U.S. Express (1–3 working days after dispatch)" : "U.S. Standard (3–7 working days after dispatch)"
-      }
-    }],
+// attempt: the checkout's attempt id, so a double click or retry reuses the same PaymentIntent.
+function createIntent({ order, body, number, attempt }) {
+  return stripe("POST", "payment_intents", {
+    amount: cents(order.total), currency: "usd",
+    automatic_payment_methods: { enabled: true },
+    description: "Above The Norm order " + number,
     metadata: packOrder(body, number),
-    payment_intent_data: { description: "Above The Norm order " + number, metadata: { atn_order: number } }
-  };
-  if (order.couponCode) params.discounts = [{ coupon: await couponFor(order.couponCode, Math.round(order.discount / order.subtotal * 100)) }];
-  return stripe("POST", "checkout/sessions", params);
+    shipping: {
+      name: order.name, phone: order.phone || undefined,
+      address: { line1: order.address1, line2: order.address2 || undefined, city: order.city, state: order.state, postal_code: order.zip, country: "US" }
+    }
+  }, attempt ? "atn-" + attempt + "-" + cents(order.total) : undefined);
 }
 
-const getSession = (id) => stripe("GET", "checkout/sessions/" + encodeURIComponent(id), { expand: ["payment_intent.latest_charge"] });
-const markEmailed = (pi, number) => stripe("POST", "payment_intents/" + encodeURIComponent(pi), { metadata: { atn_emailed: number } });
+const getIntent = (id) => stripe("GET", "payment_intents/" + encodeURIComponent(id), { expand: ["latest_charge"] });
+const markEmailed = (id, number) => stripe("POST", "payment_intents/" + encodeURIComponent(id), { metadata: { atn_emailed: number } });
+
+// Only the browser that started the payment holds the client secret, so it's what proves the
+// thank-you page may see this order.
+function ownsIntent(pi, secret) {
+  const a = Buffer.from(String(pi.client_secret || "")), b = Buffer.from(String(secret || ""));
+  return a.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 // What the confirmation email shows under "Payment details".
 const BRANDS = { visa: "Visa", mastercard: "Mastercard", amex: "American Express", discover: "Discover", jcb: "JCB", diners: "Diners Club", unionpay: "UnionPay" };
-function paymentDetails(session) {
-  const pi = session.payment_intent || {};
-  const charge = pi.latest_charge || {};
+function paymentDetails(pi) {
+  const charge = pi.latest_charge && typeof pi.latest_charge === "object" ? pi.latest_charge : {};
   const d = charge.payment_method_details || {};
   let method = { label: "Card" };
   if (d.card) {
@@ -123,12 +104,12 @@ function paymentDetails(session) {
     const t = d.type.replace(/_/g, " ");
     method = { label: /^[a-z][a-z ]{0,40}$/.test(t) ? t[0].toUpperCase() + t.slice(1) : "Card" };
   }
-  const b = (charge.billing_details && charge.billing_details.address) || {};
-  const billingAddress = b.city ? { name: charge.billing_details.name || undefined, line1: b.line1 || undefined, line2: b.line2 || undefined, city: b.city, region: b.state || undefined, postalCode: b.postal_code || undefined, country: b.country || undefined } : undefined;
+  const bd = charge.billing_details || {}, b = bd.address || {};
+  const billingAddress = b.city ? { name: bd.name || undefined, line1: b.line1 || undefined, line2: b.line2 || undefined, city: b.city, region: b.state || undefined, postalCode: b.postal_code || undefined, country: b.country || undefined } : undefined;
   return {
     method, reference: charge.receipt_number || pi.id, billingAddress,
     paidAt: new Date((charge.created || Math.floor(Date.now() / 1000)) * 1000).toISOString(),
-    amount: session.amount_total, intent: pi.id, emailed: pi.metadata && pi.metadata.atn_emailed
+    amount: pi.amount_received || pi.amount, intent: pi.id, emailed: pi.metadata && pi.metadata.atn_emailed
   };
 }
 
@@ -150,4 +131,4 @@ function verifyWebhook(raw, header) {
   });
 }
 
-module.exports = { enabled, createSession, getSession, markEmailed, paymentDetails, unpackOrder, verifyWebhook };
+module.exports = { enabled, publishableKey, createIntent, getIntent, markEmailed, ownsIntent, paymentDetails, unpackOrder, verifyWebhook };
