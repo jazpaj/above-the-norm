@@ -3,7 +3,8 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { priceOrder, sendConfirmation, sampleOrder, orderDate, sendMail, notice, alertTo, mailService } = require("./mail/order");
+const { priceOrder, sendConfirmation, sampleOrder, orderDate, sendMail, notice, alertTo, mailService, orderNumber, itemImage } = require("./mail/order");
+const stripe = require("./mail/stripe");
 
 const ROOT = __dirname;
 const PORT = process.env.PORT || 3000;
@@ -84,6 +85,19 @@ function readJson(req) {
   });
 }
 
+function readRaw(req, max) {
+  return new Promise((done, fail) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (c) => {
+      size += c.length;
+      if (size > max) { fail(new Error("too large")); req.destroy(); } else chunks.push(c);
+    });
+    req.on("end", () => done(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", fail);
+  });
+}
+
 // At most 5 orders (and 5 of each form) per visitor every 10 minutes, so the form can't be used to send mail in bulk.
 const recent = new Map();
 function tooMany(req, bucket = "order") {
@@ -111,8 +125,12 @@ function tokenOk(req) {
   return want.length >= 16 && crypto.timingSafeEqual(hash(want), hash(req.headers["x-send-token"] || ""));
 }
 
-// Checkout posts here. ORDERS_LIVE in data.py stays False until a payment gateway approves charges,
-// so no customer is told an order is confirmed when nothing was paid.
+const SITE = () => (process.env.SITE_URL || "https://abovethenorm.us").replace(/\/$/, "");
+const summary = (order, number) => ({ ...order, number, date: orderDate(new Date()) });
+
+// Checkout posts here. With STRIPE_SECRET_KEY set, the order is priced here and the customer is sent to
+// Stripe's payment page; the emails go out only once Stripe confirms payment (see fulfil below).
+// Without it, the order is emailed straight away as "received" and nothing is charged.
 async function placeOrder(req, res) {
   if (!CATALOG.ordersLive) return json(res, 503, { ok: false, error: "Online orders aren't open yet." });
   if (!sameOrigin(req)) return json(res, 403, { ok: false, error: "Forbidden." });
@@ -121,8 +139,62 @@ async function placeOrder(req, res) {
   if (!body || typeof body !== "object") return json(res, 400, { ok: false, error: "That request couldn't be read." });
   const order = priceOrder(body, CATALOG);
   if (order.error) return json(res, 422, { ok: false, error: order.error });
+  if (stripe.enabled()) {
+    const number = orderNumber(new Date());
+    const session = await stripe.createSession({ order, body, number, site: SITE(), image: itemImage });
+    return json(res, 200, { ok: true, redirect: session.url, order_number: number });
+  }
   const { number, alertError } = await sendConfirmation(order);
   json(res, 200, { ok: true, order_number: number, alert_sent: !alertError, sent_with: mailService(), total: order.total, order: { ...order, number, date: orderDate(new Date()) } });
+}
+
+// Sends both order emails for a paid Checkout Session, once. Stripe can deliver the same webhook more
+// than once and the thank-you page asks too, so a flag on the PaymentIntent records that it's done.
+const fulfilling = new Map();
+function fulfil(session) {
+  if (!fulfilling.has(session.id)) {
+    fulfilling.set(session.id, (async () => {
+      const full = session.payment_intent && session.payment_intent.latest_charge !== undefined ? session : await stripe.getSession(session.id);
+      const { number, body } = stripe.unpackOrder(full.metadata || {});
+      const order = priceOrder(body, CATALOG);
+      if (order.error) throw new Error("order " + number + " can't be rebuilt: " + order.error);
+      const paid = stripe.paymentDetails(full);
+      if (!paid.emailed) {
+        const { alertError } = await sendConfirmation(order, { number, paid });
+        if (alertError) console.error("order alert for " + number + " failed:", alertError);
+        await stripe.markEmailed(paid.intent, number);
+      }
+      return { order, number };
+    })().finally(() => setTimeout(() => fulfilling.delete(session.id), 600000)));
+  }
+  return fulfilling.get(session.id);
+}
+
+// Stripe calls this when a Checkout Session completes. Set up in Stripe: Developers > Webhooks,
+// endpoint https://abovethenorm.us/api/stripe-webhook, event checkout.session.completed.
+async function stripeWebhook(req, res) {
+  const raw = await readRaw(req, 1048576).catch(() => null);
+  if (raw === null || !stripe.verifyWebhook(raw, req.headers["stripe-signature"])) return json(res, 400, { error: "Invalid signature." });
+  const event = JSON.parse(raw);
+  const session = event.data && event.data.object;
+  if ((event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") && session.payment_status === "paid") {
+    await fulfil(session);
+  }
+  json(res, 200, { received: true });
+}
+
+// The thank-you page asks for the order behind a Checkout Session. Only a paid session returns it.
+async function orderStatus(req, res) {
+  if (!stripe.enabled()) return json(res, 404, { ok: false });
+  if (!sameOrigin(req)) return json(res, 403, { ok: false, error: "Forbidden." });
+  if (tooMany(req, "status")) return json(res, 429, { ok: false, error: "Too many attempts. Please try again later." });
+  const body = await readJson(req).catch(() => ({}));
+  if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(String(body.sessionId || ""))) return json(res, 400, { ok: false, error: "Unknown order." });
+  const session = await stripe.getSession(body.sessionId).catch(() => null);
+  if (!session) return json(res, 404, { ok: false, error: "Unknown order." });
+  if (session.payment_status !== "paid") return json(res, 200, { ok: true, paid: false, status: session.status });
+  const { order, number } = await fulfil(session);
+  json(res, 200, { ok: true, paid: true, order: summary(order, number) });
 }
 
 // Sends a sample email to TEST_RECIPIENT only. Needs the X-Send-Token header.
@@ -165,7 +237,7 @@ const restock = form("restock", async (b, res) => {
   json(res, 200, { received: true });
 });
 
-const API = { "/api/place-order": placeOrder, "/api/test-email": testEmail, "/api/newsletter": newsletter, "/api/partner-inquiries": partner, "/api/restock": restock };
+const API = { "/api/place-order": placeOrder, "/api/stripe-webhook": stripeWebhook, "/api/order-status": orderStatus, "/api/test-email": testEmail, "/api/newsletter": newsletter, "/api/partner-inquiries": partner, "/api/restock": restock };
 
 // Addresses from the previous version of the site, sent to their new pages.
 const MOVED = { "/about": "/story/", "/faq": "/help/", "/cart": "/shop/", "/order-confirmed": "/checkout/complete/" };

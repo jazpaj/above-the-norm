@@ -29,6 +29,18 @@ Email goes out as support@abovethenorm.us, which lives on Google Workspace (the 
 | `SEND_TOKEN` | Long random string that protects the test send |
 | `TEST_RECIPIENT` | Where the test email goes |
 | `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MAIL_SENDER` | Old Microsoft 365 sender, used only when `SMTP_PASS` isn't set |
+| `STRIPE_SECRET_KEY` | Stripe secret key (`sk_live_...`). When set, checkout sends customers to Stripe and the emails wait for payment |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret (`whsec_...`) of the Stripe webhook below |
+
+## Stripe payments (`stripe.js`)
+
+Checkout posts to `/api/place-order`. With `STRIPE_SECRET_KEY` set, the server prices the order from the catalog, creates a Stripe Checkout Session (order details kept in its metadata, ABOVE10 as a Stripe coupon) and returns Stripe's payment page. Nothing is emailed yet.
+
+Once paid, both emails go out with status "paid" (card brand, last 4, billing address). Two things trigger that, whichever comes first:
+- Stripe's webhook `/api/stripe-webhook` (event `checkout.session.completed`). Set it up in Stripe under Workbench > Webhooks with the endpoint `https://abovethenorm.us/api/stripe-webhook`.
+- The thank-you page `/checkout/complete/?session_id=...`, which asks `/api/order-status`.
+
+The emails are sent once per payment: the PaymentIntent gets an `atn_emailed` metadata flag. Without `STRIPE_SECRET_KEY`, orders are emailed straight away as "received" and nothing is charged.
 
 ## DNS for Google sending
 

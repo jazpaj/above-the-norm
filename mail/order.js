@@ -1,4 +1,5 @@
-// Order confirmation email: prices the order on the server, fills the template, sends through Microsoft Graph.
+// Order emails: prices the order on the server from the catalog, fills the designs in confirmations.mjs,
+// and sends them as support@ (Gmail API, Gmail SMTP or Microsoft Graph, whichever is configured).
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
@@ -83,17 +84,29 @@ function emailOrder(order, number, now) {
 }
 const brand = () => ({ origin: SITE_URL(), logoUrl: SITE_URL() + "/assets/atn-mark.png", timeZone: "America/Chicago" });
 
-async function renderEmail(order, number, now) {
-  design = design || (await import("./confirmations.mjs"));
-  // "received": no payment gateway is connected yet, so the email never says the order was paid.
-  // Switch to status "paid" with payment details once the gateway confirms the charge.
-  return design.orderConfirmation({ ...emailOrder(order, number, now), status: "received" }, brand());
-}
-
-async function renderAlert(order, number, now) {
+// paid: Stripe's payment details. Without it the email says "Order received" and never claims payment.
+async function renderEmail(order, number, now, paid) {
   design = design || (await import("./confirmations.mjs"));
   const data = emailOrder(order, number, now);
-  return design.orderAlert({ ...data, customer: { ...data.customer, name: order.name }, paymentNote: "Not charged. No payment gateway is connected yet." }, brand());
+  if (!paid) return design.orderConfirmation({ ...data, status: "received" }, brand());
+  return design.orderConfirmation({
+    ...data, status: "paid", billingAddress: paid.billingAddress,
+    payment: { method: paid.method, reference: paid.reference, paidAt: paid.paidAt }
+  }, brand());
+}
+
+function paidNote(order, paid) {
+  if (!paid) return "Not charged. No payment gateway is connected yet.";
+  const method = paid.method.label + (paid.method.last4 ? " ending in " + paid.method.last4 : "");
+  const note = "Paid by " + method + " through Stripe (" + paid.intent + ").";
+  return paid.amount === cents(order.total) ? note
+    : note + " Stripe charged " + money(paid.amount / 100) + " but the site total is " + money(order.total) + ". Check before shipping.";
+}
+
+async function renderAlert(order, number, now, paid) {
+  design = design || (await import("./confirmations.mjs"));
+  const data = emailOrder(order, number, now);
+  return design.orderAlert({ ...data, customer: { ...data.customer, name: order.name }, paymentNote: paidNote(order, paid) }, brand());
 }
 
 let cachedToken = null;
@@ -148,16 +161,16 @@ async function sendGraph({ to, subject, html, replyTo, bcc, saveToSent = true })
   }
 }
 
-async function sendConfirmation(order) {
+async function sendConfirmation(order, opts = {}) {
   const now = new Date();
-  const number = orderNumber(now);
-  const mail = await renderEmail(order, number, now);
+  const number = opts.number || orderNumber(now);
+  const mail = await renderEmail(order, number, now, opts.paid);
   await sendMail({ to: order.email, subject: mail.subject, html: mail.html, text: mail.text });
   // A separate "new order" alert for the support inbox, with everything needed to fulfil it.
   // A failure here is logged but doesn't fail the order: the customer already has their email.
   let alertError = "";
   try {
-    const alert = await renderAlert(order, number, now);
+    const alert = await renderAlert(order, number, now, opts.paid);
     await sendMail({ to: alertTo(), subject: alert.subject, html: alert.html, text: alert.text, replyTo: order.email,
       // The alert goes from the support mailbox to itself. A copy in Sent Items makes Exchange treat the
       // delivered copy as a duplicate and drop it, so the alert would never reach the inbox.
@@ -190,4 +203,4 @@ function sampleOrder(to, first) {
   };
 }
 
-module.exports = { mailService, alertTo, priceOrder, renderEmail, renderAlert, sendConfirmation, sampleOrder, orderDate, sendMail, notice };
+module.exports = { orderNumber, itemImage, mailService, alertTo, priceOrder, renderEmail, renderAlert, sendConfirmation, sampleOrder, orderDate, sendMail, notice };

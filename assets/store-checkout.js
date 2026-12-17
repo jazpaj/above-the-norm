@@ -99,28 +99,18 @@ function renderCheckout(main) {
             <div class="checkout-shipping">${shippingFieldset(bagTotals().options)}</div>
             <p>Orders ship in ${shippingPolicy.processing}.</p>
           </section>
-          <section class="support-form checkout-section" aria-labelledby="checkout-billing-title">
-            <h2 id="checkout-billing-title">Billing address</h2>
-            <div class="checkout-consent"><input type="checkbox" id="same-billing" name="sameBilling" checked aria-controls="billing-fields"><label for="same-billing">Use shipping address for billing</label></div>
-            <fieldset class="checkout-fields" id="billing-fields" aria-label="Separate billing address" hidden disabled>${addressFields('billing')}</fieldset>
-          </section>
         </fieldset>
       </form>
       <section class="support-form checkout-section" id="checkout-payment" aria-labelledby="checkout-payment-title">
-        <h2 id="checkout-payment-title" tabindex="-1">Card information</h2>
+        <h2 id="checkout-payment-title" tabindex="-1">Payment</h2>
         <div id="payment-box" aria-labelledby="checkout-payment-title">
           <div class="checkout-payment-placeholder">
-            <div class="checkout-card-fields" aria-describedby="card-setup-note">
-              <label class="checkout-card-number" for="card-number">Card number<input id="card-number" type="text" placeholder="0000 0000 0000 0000" disabled></label>
-              <label for="card-expiration">Expiration date<input id="card-expiration" type="text" placeholder="MM / YY" disabled></label>
-              <label for="card-cvv">CVV<input id="card-cvv" type="text" placeholder="123" disabled></label>
-            </div>
-            <p id="card-setup-note">Card entry opens when the payment provider is connected.</p>
+            <p>You’ll pay on Stripe’s secure checkout page, then come back here for your order confirmation. Your card details go to Stripe and are never stored by ATN.</p>
           </div>
         </div>
         <div id="checkout-payment-actions">
           <div class="checkout-consent"><input type="checkbox" id="accept-terms" name="terms" form="checkout-form" required><label for="accept-terms">I accept the <a href="/terms/" target="_blank" rel="noopener">Terms of Service</a>.</label></div>
-          <button type="submit" form="checkout-form" class="button dark" id="checkout-continue" ${connected?'':'disabled'}>${connected?'Place order':'Continue to payment'}</button>
+          <button type="submit" form="checkout-form" class="button dark" id="checkout-continue" ${connected?'':'disabled'}>Continue to payment</button>
           <p role="status" id="checkout-status"></p>
         </div>
         <div id="checkout-edit-area" hidden>
@@ -134,23 +124,13 @@ function renderCheckout(main) {
     </section>
   </div>`);
   const form=$('#checkout-form'), summary=$('#checkout-summary'), status=$('#checkout-status'), button=$('#checkout-continue');
-  const billing=$('#billing-fields'), sameBilling=$('#same-billing'), fieldsGroup=$('#checkout-fields'), terms=$('#accept-terms');
+  const fieldsGroup=$('#checkout-fields'), terms=$('#accept-terms');
   const paymentBox=$('#payment-box'), actions=$('#checkout-payment-actions'), editArea=$('#checkout-edit-area');
   const edit=$('#checkout-edit'), editStatus=$('#checkout-edit-status');
   const paymentPlaceholder=$('.checkout-payment-placeholder',paymentBox);
   let previousDetails='', attemptId='';
+  if (new URLSearchParams(location.search).get('payment')==='canceled') status.textContent='Payment wasn’t completed, so you weren’t charged. Your bag is saved.';
   let payment;
-
-  function toggleBilling() {
-    billing.disabled=sameBilling.checked;
-    billing.hidden=sameBilling.checked;
-    const domestic=form.elements['billing-country'].value==='US';
-    form.elements['billing-state'].required=domestic;
-    const postal=form.elements['billing-postalCode'];
-    postal.required=domestic;
-    if(domestic) postal.pattern='[0-9]{5}(-[0-9]{4})?';
-    else postal.removeAttribute('pattern');
-  }
 
   function lockReview(locked) {
     fieldsGroup.disabled=locked;
@@ -161,7 +141,6 @@ function renderCheckout(main) {
   }
 
   form.addEventListener('change',event=>{
-    if (event.target===sameBilling || event.target===form.elements['billing-country']) toggleBilling();
     if(event.target.name!=='shipping-method') return;
     shippingMethod=event.target.value;
     localPreference(shippingKey,shippingMethod);
@@ -183,7 +162,7 @@ function renderCheckout(main) {
     const shippingAddress=readCheckoutAddress(detailsForm,'shipping');
     const fields={
       name:form.elements.name.value.trim(),email:form.elements.email.value.trim(),phone:form.elements.phone.value.trim(),
-      shippingAddress,billingAddress:sameBilling.checked?{...shippingAddress}:readCheckoutAddress(detailsForm,'billing'),
+      shippingAddress,
       items:bag.map(({id,size,quantity})=>({id,size,quantity})),
       shipping:shippingMethod,welcome:offerApplied,
       acceptedTerms:terms.checked,termsVersion:window.ATN_COMMERCE_POLICY.termsVersion
@@ -194,7 +173,7 @@ function renderCheckout(main) {
       previousDetails=details;
     }
     lockReview(true);
-    status.textContent='Placing your order…';
+    status.textContent='Taking you to secure payment…';
     try {
       paymentPlaceholder.remove();
       payment=await checkoutPayment.mount(paymentBox,{...fields,id:attemptId});
@@ -234,7 +213,34 @@ function renderCheckout(main) {
   });
 }
 
-function renderOrderStatus(main) {
+// Back from Stripe: /checkout/complete/?session_id=cs_... The server only returns the order once Stripe
+// reports it paid; the bag is cleared then, and not before.
+async function renderOrderStatus(main) {
+  const sessionId=new URLSearchParams(location.search).get('session_id');
+  if (sessionId) {
+    main.innerHTML=pageIntro('','Confirming your payment…','This takes a few seconds.',true);
+    for (let attempt=0; attempt<3; attempt++) {
+      try {
+        const response=await fetch('/api/order-status',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sessionId})});
+        const result=await response.json().catch(()=>({}));
+        if (response.ok && result.paid && result.order) {
+          try {sessionStorage.setItem('atn_last_order',JSON.stringify(result.order));} catch {}
+          bag=[]; saveBag(); setWelcomeOffer(false);
+          history.replaceState(null,'',location.pathname);
+          break;
+        }
+        if (response.ok && result.status==='open') {
+          main.innerHTML=pageIntro('','Payment not finished.','',true)+`<div class="content-width service-page"><p>Your payment wasn’t completed, so you haven’t been charged. Your bag is saved.</p><a class="button dark" href="/checkout/">Return to checkout</a></div>`;
+          return;
+        }
+      } catch {}
+      await new Promise(done=>setTimeout(done,2500));
+    }
+  }
+  showOrder(main);
+}
+
+function showOrder(main) {
   let order=null;
   try {order=JSON.parse(sessionStorage.getItem('atn_last_order')||'null');} catch {}
   if (!order || !order.number) {

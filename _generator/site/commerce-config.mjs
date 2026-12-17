@@ -1,5 +1,5 @@
 export const commercePolicy = {
-  termsVersion: '2026-12-05',
+  termsVersion: '2026-12-18',
   welcome: {code:'ABOVE10',percent:10},
   shippingStates: {
     AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',
