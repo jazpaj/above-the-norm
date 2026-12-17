@@ -655,7 +655,5 @@ body:has(dialog[open]){overflow:hidden}
 .lookbook-credits dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:12px;margin-bottom:0}
 .lookbook-credits dt{text-transform:uppercase;font:600 .75rem/1.3 var(--mono)}
 .lookbook-credits dd{margin:3px 0 0;font-weight:700}
-#card-element{min-height:180px;margin:4px 0 18px}
-.checkout-pay{width:100%}
-#checkout-pay-status:empty{display:none}
+#card-element{min-height:180px;margin:4px 0 6px}
 .checkout-secure-note{margin-top:12px;font-size:.85rem;color:var(--muted)}

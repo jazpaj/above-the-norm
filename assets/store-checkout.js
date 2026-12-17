@@ -35,6 +35,8 @@ function checkoutSummary() {
   <div class="bag-total bag-grand-total"><span>Estimated total before tax</span><strong>${money((net+delivery.rate)/100)}</strong></div>`;
 }
 
+let checkoutPayTotal=()=>{};
+
 function refreshCheckout() {
   if (!/^\/checkout\/?$/.test(location.pathname)) return;
   if ($('#checkout-fields:disabled')) return;
@@ -44,6 +46,7 @@ function refreshCheckout() {
   $('#checkout-summary').innerHTML=checkoutSummary();
   $('.checkout-shipping',form).innerHTML=shippingFieldset(bagTotals().options);
   $('#checkout-welcome-note').hidden=!offerApplied;
+  checkoutPayTotal();
 }
 
 function addressFields(kind) {
@@ -105,17 +108,13 @@ function renderCheckout(main) {
         <h2 id="checkout-payment-title" tabindex="-1">Payment</h2>
         <div id="payment-box" aria-labelledby="checkout-payment-title">
           <div class="checkout-payment-placeholder">
-            <p>Your card details appear here after you continue. Payments are processed securely by Stripe, and ATN never sees or stores your card number.</p>
+            <p>${connected?'Loading the secure card form…':'Online orders aren’t open yet.'}</p>
           </div>
         </div>
         <div id="checkout-payment-actions">
           <div class="checkout-consent"><input type="checkbox" id="accept-terms" name="terms" form="checkout-form" required><label for="accept-terms">I accept the <a href="/terms/" target="_blank" rel="noopener">Terms of Service</a>.</label></div>
-          <button type="submit" form="checkout-form" class="button dark" id="checkout-continue" ${connected?'':'disabled'}>Continue to payment</button>
+          <button type="submit" form="checkout-form" class="button dark" id="checkout-continue" disabled>Pay</button>
           <p role="status" id="checkout-status"></p>
-        </div>
-        <div id="checkout-edit-area" hidden>
-          <button type="button" class="button outline" id="checkout-edit">Edit checkout details</button>
-          <p role="status" id="checkout-edit-status"></p>
         </div>
       </section>
     </div>
@@ -125,16 +124,32 @@ function renderCheckout(main) {
   </div>`);
   const form=$('#checkout-form'), summary=$('#checkout-summary'), status=$('#checkout-status'), button=$('#checkout-continue');
   const fieldsGroup=$('#checkout-fields'), terms=$('#accept-terms');
-  const paymentBox=$('#payment-box'), actions=$('#checkout-payment-actions'), editArea=$('#checkout-edit-area');
-  const edit=$('#checkout-edit'), editStatus=$('#checkout-edit-status');
-  const paymentPlaceholder=$('.checkout-payment-placeholder',paymentBox);
+  const paymentBox=$('#payment-box');
   let previousDetails='', attemptId='';
-  let payment;
+  let payment=null;
+
+  // The Pay button always shows the current total, and the card form charges that amount.
+  checkoutPayTotal=()=>{
+    const {net,delivery}=bagTotals(), total=net+delivery.rate;
+    button.textContent=payment&&payment.card?'Pay '+money(total/100):payment?'Place order':'Pay';
+    if (payment) payment.update(total);
+  };
+  if (connected) {
+    const {net,delivery}=bagTotals();
+    checkoutPayment.prepare(paymentBox,net+delivery.rate).then(ready=>{
+      payment=ready;
+      if (!ready.card) paymentBox.replaceChildren();
+      button.disabled=false;
+      checkoutPayTotal();
+    }).catch(error=>{
+      $('.checkout-payment-placeholder p',paymentBox)?.replaceChildren(error.message||'Card payments are temporarily unavailable. Your bag is saved.');
+    });
+  }
 
   function lockReview(locked) {
     fieldsGroup.disabled=locked;
     terms.disabled=locked;
-    button.disabled=locked || !connected;
+    button.disabled=locked || !payment;
     const removeDiscount=$('#checkout-remove-discount');
     if (removeDiscount) removeDiscount.disabled=locked;
   }
@@ -144,6 +159,7 @@ function renderCheckout(main) {
     shippingMethod=event.target.value;
     localPreference(shippingKey,shippingMethod);
     summary.innerHTML=checkoutSummary();
+    checkoutPayTotal();
   });
   summary.addEventListener('click',event=>{
     if(event.target.id!=='checkout-remove-discount') return;
@@ -172,44 +188,13 @@ function renderCheckout(main) {
       previousDetails=details;
     }
     lockReview(true);
-    status.textContent='Loading the secure card form…';
+    status.textContent=payment.card?'Processing your payment…':'Placing your order…';
     try {
-      paymentPlaceholder.remove();
-      payment=await checkoutPayment.mount(paymentBox,{...fields,id:attemptId});
-      try {sessionStorage.setItem('atn-pending-order',JSON.stringify({id:attemptId,bag:JSON.stringify(fields.items)}));} catch {}
-      actions.hidden=true;
-      editArea.hidden=false;
-      status.textContent='';
-      $('#checkout-payment-title').focus();
+      await payment.pay({...fields,id:attemptId});
     } catch (error) {
-      paymentBox.replaceChildren(paymentPlaceholder);
-      status.textContent=error.message||'Payment is temporarily unavailable. Your bag is saved.';
+      status.textContent=error.message||'Your payment didn’t go through. Your bag is saved.';
       lockReview(false);
-      refreshCheckout();
     }
-  });
-  edit.addEventListener('click',async ()=>{
-    edit.disabled=true;
-    editStatus.textContent='Returning to your order details…';
-    try {
-      const {returnUrl}=await payment.cancel();
-      if(returnUrl) {
-        location.assign(returnUrl);
-        return;
-      }
-      payment.destroy();
-      payment=null;
-      paymentBox.replaceChildren(paymentPlaceholder);
-      actions.hidden=false;
-      editArea.hidden=true;
-      previousDetails='';
-      lockReview(false);
-      status.textContent='';
-      editStatus.textContent='';
-      refreshCheckout();
-      $('#checkout-form input[type=email]')?.focus();
-    } catch(error) { editStatus.textContent=error.message||'Couldn’t change this checkout. Try again.'; }
-    finally { edit.disabled=false; }
   });
 }
 

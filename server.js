@@ -155,6 +155,17 @@ async function placeOrder(req, res) {
   json(res, 200, { ok: true, order_number: number, alert_sent: !alertError, sent_with: mailService(), total: order.total, order: { ...order, number, date: orderDate(new Date()) } });
 }
 
+// The checkout page asks which payment form to show. The publishable key is meant to be public.
+async function paymentConfig(req, res) {
+  if (!sameOrigin(req)) return json(res, 403, { ok: false, error: "Forbidden." });
+  if (!CATALOG.ordersLive) return json(res, 503, { ok: false, error: "Online orders aren't open yet." });
+  if (stripe.enabled() && !stripe.publishableKey()) {
+    console.error("STRIPE_PUBLISHABLE_KEY isn't set");
+    return json(res, 503, { ok: false, error: "Card payments are temporarily unavailable. Your bag is saved." });
+  }
+  json(res, 200, { ok: true, publishableKey: stripe.enabled() ? stripe.publishableKey() : "" });
+}
+
 // Sends both order emails for a succeeded PaymentIntent, once. Stripe can deliver the same webhook more
 // than once and the thank-you page asks too, so a flag on the PaymentIntent records that it's done.
 const fulfilling = new Map();
@@ -245,7 +256,7 @@ const restock = form("restock", async (b, res) => {
   json(res, 200, { received: true });
 });
 
-const API = { "/api/place-order": placeOrder, "/api/stripe-webhook": stripeWebhook, "/api/order-status": orderStatus, "/api/test-email": testEmail, "/api/newsletter": newsletter, "/api/partner-inquiries": partner, "/api/restock": restock };
+const API = { "/api/place-order": placeOrder, "/api/stripe-webhook": stripeWebhook, "/api/order-status": orderStatus, "/api/payment-config": paymentConfig, "/api/test-email": testEmail, "/api/newsletter": newsletter, "/api/partner-inquiries": partner, "/api/restock": restock };
 
 // Addresses from the previous version of the site, sent to their new pages.
 const MOVED = { "/about": "/story/", "/faq": "/help/", "/cart": "/shop/", "/order-confirmed": "/checkout/complete/" };
