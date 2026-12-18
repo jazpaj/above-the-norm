@@ -74,7 +74,7 @@ const checkoutPayment = {
       // Cards only: no Apple Pay, Google Pay or Link buttons.
       wallets:{applePay:'never',googlePay:'never',link:'never'}
     });
-    element.innerHTML='<div id="card-element"></div><p class="checkout-secure-note">Payments are processed securely by Stripe. ATN never sees or stores your card number.</p>';
+    element.innerHTML='<div id="card-element"></div><p class="checkout-secure-note">Payments are processed securely by Helcim. ATN never sees or stores your card number.</p>';
     const ready=new Promise((done,fail)=>{
       card.on('ready',done);
       card.on('loaderror',()=>fail(Error('The card form couldn’t load. Refresh the page and try again.')));
