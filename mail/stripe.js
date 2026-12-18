@@ -70,7 +70,8 @@ const cents = (v) => Math.round(v * 100);
 function createIntent({ order, body, number, attempt }) {
   return stripe("POST", "payment_intents", {
     amount: cents(order.total), currency: "usd",
-    automatic_payment_methods: { enabled: true },
+    // Cards only: no wallets, Link, crypto or other methods, whatever is switched on in the Stripe dashboard.
+    payment_method_types: ["card"],
     description: "Above The Norm order " + number,
     metadata: packOrder(body, number),
     shipping: {

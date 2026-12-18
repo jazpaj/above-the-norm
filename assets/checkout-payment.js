@@ -63,14 +63,16 @@ const checkoutPayment = {
     await loadStripe();
     const stripe=Stripe(config.publishableKey);
     const elements=stripe.elements({
-      mode:'payment',currency:'usd',amount,appearance:cardAppearance(),
+      mode:'payment',currency:'usd',amount,paymentMethodTypes:['card'],appearance:cardAppearance(),
       fonts:[{family:'DM Sans',src:`url(${location.origin}/assets/fonts/atn-4.woff2)`,weight:'400 800'}]
     });
     const card=elements.create('payment',{
       layout:'tabs',
       // Name, email and phone come from the checkout form, so Stripe doesn't ask again.
       fields:{billingDetails:{name:'never',email:'never',phone:'never'}},
-      business:{name:'Above The Norm'}
+      business:{name:'Above The Norm'},
+      // Cards only: no Apple Pay, Google Pay or Link buttons.
+      wallets:{applePay:'never',googlePay:'never',link:'never'}
     });
     element.innerHTML='<div id="card-element"></div><p class="checkout-secure-note">Payments are processed securely by Stripe. ATN never sees or stores your card number.</p>';
     const ready=new Promise((done,fail)=>{
