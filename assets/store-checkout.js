@@ -59,14 +59,14 @@ function addressFields(kind) {
       .map(([code,name])=>`<option value="${code}">${h(name)}</option>`).join('');
   const region=shipping ? `<select name="${kind}-state" autocomplete="${kind} address-level1" required>
     <option value="">Select a state</option>${Object.entries(commerce.shippingStates).map(([code,name])=>`<option value="${code}">${name}</option>`).join('')}</select>` :
-    `<input name="${kind}-state" autocomplete="${kind} address-level1" maxlength="80" required>`;
+    `<input name="${kind}-state" placeholder="State or province" autocomplete="${kind} address-level1" maxlength="80" required>`;
   return `<div class="checkout-address-grid">
     <label class="checkout-full">Country or region<select name="${kind}-country" autocomplete="${kind} country" required>${countries}</select></label>
-    <label class="checkout-full">Street address<input name="${kind}-line1" autocomplete="${kind} address-line1" maxlength="200" required></label>
-    <label class="checkout-full">Apartment, suite, etc. <span>(optional)</span><input name="${kind}-line2" autocomplete="${kind} address-line2" maxlength="200"></label>
-    <label class="checkout-local">City<input name="${kind}-city" autocomplete="${kind} address-level2" maxlength="100" required></label>
+    <label class="checkout-full">Street address<input name="${kind}-line1" placeholder="123 Main St" autocomplete="${kind} address-line1" maxlength="200" required></label>
+    <label class="checkout-full">Apartment, suite, etc. <span>(optional)</span><input name="${kind}-line2" placeholder="Apt 4B" autocomplete="${kind} address-line2" maxlength="200"></label>
+    <label class="checkout-local">City<input name="${kind}-city" placeholder="Kansas City" autocomplete="${kind} address-level2" maxlength="100" required></label>
     <label class="checkout-local">${shipping?'State':'State or province'}${region}</label>
-    <label class="checkout-local checkout-postal">${shipping?'ZIP code':'ZIP or postal code'}<input name="${kind}-postalCode" autocomplete="${kind} postal-code" maxlength="${shipping?10:16}" ${shipping?'inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?"':''} required></label>
+    <label class="checkout-local checkout-postal">${shipping?'ZIP code':'ZIP or postal code'}<input name="${kind}-postalCode" placeholder="${shipping?'64106':'Postal code'}" autocomplete="${kind} postal-code" maxlength="${shipping?10:16}" ${shipping?'inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?"':''} required></label>
   </div>`;
 }
 
@@ -89,9 +89,9 @@ function renderCheckout(main) {
           <section class="support-form checkout-section" aria-labelledby="checkout-contact-title">
             <h2 id="checkout-contact-title">Contact information</h2>
             <div class="checkout-address-grid">
-              <label class="checkout-full">Full name<input name="name" autocomplete="name" maxlength="150" required></label>
-              <label>Email for your order<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
-              <label>Phone number<input name="phone" type="tel" autocomplete="tel" minlength="7" maxlength="40" required></label>
+              <label class="checkout-full">Full name<input name="name" autocomplete="name" placeholder="Jordan Smith" maxlength="150" required></label>
+              <label>Email for your order<input name="email" type="email" placeholder="you@example.com" maxlength="254" autocomplete="email" required></label>
+              <label>Phone number<input name="phone" type="tel" placeholder="(555) 555-0123" autocomplete="tel" minlength="7" maxlength="40" required></label>
             </div>
             <p id="checkout-welcome-note" ${offerApplied?'':'hidden'}>Use the email you joined the ATN list with to claim your first-order discount.</p>
             <p class="checkout-privacy"><a href="/privacy/#collection" target="_blank" rel="noopener">How ATN uses your checkout information</a></p>
