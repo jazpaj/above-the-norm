@@ -418,7 +418,7 @@
   },
   {
     "id": "lord-protect-me-tee",
-    "name": "Lord Protect Me Tee",
+    "name": "Lord Forgive Me Tee",
     "color": "",
     "cat": "tops",
     "type": "Tees",
@@ -449,6 +449,177 @@
       "lord-protect-me-tee-1.webp",
       "lord-protect-me-tee-2.webp",
       "lord-protect-me-tee-3.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "elevated-jersey-tee-blue",
+    "name": "Elevated Jersey Tee",
+    "color": "Blue",
+    "cat": "tops",
+    "type": "Tees",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 60.0,
+      "M": 60.0,
+      "L": 60.0,
+      "XL": 60.0,
+      "2XL": 60.0
+    },
+    "details": [
+      "Jersey-style front and back over a white tee",
+      "Front and back design with number 77"
+    ],
+    "images": [
+      "elevated-jersey-tee-blue-1.webp",
+      "elevated-jersey-tee-blue-2.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "planet-hollywood-tee-red",
+    "name": "Planet Hollywood Tee",
+    "color": "Red",
+    "cat": "tops",
+    "type": "Tees",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 60.0,
+      "M": 60.0,
+      "L": 60.0,
+      "XL": 60.0,
+      "2XL": 60.0
+    },
+    "details": [
+      "Front graphic"
+    ],
+    "images": [
+      "planet-hollywood-tee-red-1.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "trippy-mind-tee-black",
+    "name": "Trippy Mind Tee",
+    "color": "Black",
+    "cat": "tops",
+    "type": "Tees",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 60.0,
+      "M": 60.0,
+      "L": 60.0,
+      "XL": 60.0,
+      "2XL": 60.0
+    },
+    "details": [
+      "Puff print front graphic"
+    ],
+    "images": [
+      "trippy-mind-tee-black-1.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "trippy-mind-hoodie-black",
+    "name": "Trippy Mind Hoodie",
+    "color": "Black",
+    "cat": "tops",
+    "type": "Hoodies",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 100.0,
+      "M": 100.0,
+      "L": 100.0,
+      "XL": 100.0,
+      "2XL": 100.0
+    },
+    "details": [
+      "Pullover hoodie",
+      "Front graphic"
+    ],
+    "images": [
+      "trippy-mind-hoodie-black-1.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "hazard-zip-up-yellow",
+    "name": "Hazard Zip Up",
+    "color": "Yellow",
+    "cat": "tops",
+    "type": "Hoodies",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 110.0,
+      "M": 110.0,
+      "L": 110.0,
+      "XL": 110.0,
+      "2XL": 110.0
+    },
+    "details": [
+      "Full-zip hoodie with front pockets",
+      "Distressed edges",
+      "Front and back graphics"
+    ],
+    "images": [
+      "hazard-zip-up-yellow-1.webp",
+      "hazard-zip-up-yellow-2.webp"
     ],
     "in_stock": true,
     "gender": [
@@ -803,7 +974,7 @@
   },
   {
     "id": "convertible-hoop-dream-sweats-grey",
-    "name": "Convertible Hoop Dream Sweats 2.0",
+    "name": "Retired Hoop Dream Sweats 2.0",
     "color": "Grey",
     "cat": "bottoms",
     "type": "Sweatpants",
@@ -833,7 +1004,79 @@
     "images": [
       "convertible-hoop-dream-sweats-grey-1.webp",
       "convertible-hoop-dream-sweats-grey-2.webp",
+      "convertible-hoop-dream-sweats-grey-4.webp",
       "convertible-hoop-dream-sweats-grey-3.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "hazard-sweatpants-yellow",
+    "name": "Hazard Sweatpants",
+    "color": "Yellow",
+    "cat": "bottoms",
+    "type": "Sweatpants",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 100.0,
+      "M": 100.0,
+      "L": 100.0,
+      "XL": 100.0,
+      "2XL": 100.0
+    },
+    "details": [
+      "Wide-leg sweatpants with side pockets and a back pocket",
+      "Distressed hems",
+      "Front graphic"
+    ],
+    "images": [
+      "hazard-sweatpants-yellow-1.webp",
+      "hazard-sweatpants-yellow-2.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "trippy-mind-sweatpants-black",
+    "name": "Trippy Mind Sweatpants",
+    "color": "Black",
+    "cat": "bottoms",
+    "type": "Sweatpants",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 100.0,
+      "M": 100.0,
+      "L": 100.0,
+      "XL": 100.0,
+      "2XL": 100.0
+    },
+    "details": [
+      "Drawcord hems: wear them open or cuffed",
+      "Leg graphic"
+    ],
+    "images": [
+      "trippy-mind-sweatpants-black-1.webp",
+      "trippy-mind-sweatpants-black-2.webp"
     ],
     "in_stock": true,
     "gender": [

@@ -45,8 +45,8 @@ const additionalReleases = [
   {
     id:'hoop-dream', name:'Hoop Dream', date:'Undated', type:'Design series',
     summary:'Retired Hoop Dream sweats in black, grey, and camo, alongside the convertible 2.0 pair.',
-    copy:['The Hoop Dream section brings together four pieces listed in the shop: the Retired Hoop Dream sweats in black, grey, and camo, plus the Convertible Hoop Dream Sweats 2.0. View each version on its own product page for fit, available sizes and construction.'],
-    media:[['products/retired-hoop-dream-sweats-black-1.webp','Retired Hoop Dream Sweats in black'],['products/retired-hoop-dream-sweats-camo-1.webp','Retired Hoop Dream Sweats in camo'],['products/retired-hoop-dream-sweats-grey-1.webp','Retired Hoop Dream Sweats in grey'],['products/convertible-hoop-dream-sweats-grey-1.webp','Convertible Hoop Dream Sweats 2.0']],
+    copy:['The Hoop Dream section brings together four pieces listed in the shop: the Retired Hoop Dream sweats in black, grey, and camo, plus the Retired Hoop Dream Sweats 2.0. View each version on its own product page for fit, available sizes and construction.'],
+    media:[['products/retired-hoop-dream-sweats-black-1.webp','Retired Hoop Dream Sweats in black'],['products/retired-hoop-dream-sweats-camo-1.webp','Retired Hoop Dream Sweats in camo'],['products/retired-hoop-dream-sweats-grey-1.webp','Retired Hoop Dream Sweats in grey'],['products/convertible-hoop-dream-sweats-grey-1.webp','Retired Hoop Dream Sweats 2.0']],
     sources:[],
     products:['retired-hoop-dream-sweats-black','retired-hoop-dream-sweats-camo','retired-hoop-dream-sweats-grey','convertible-hoop-dream-sweats-grey']
   },
