@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+    // The GitHub Pages copy has no server, so its links open the same page on the real store.
+    if (location.hostname === 'jazpaj.github.io') location.replace('https://abovethenorm.us' + location.pathname.replace(/^\/above-the-norm/, '') + location.search + location.hash);
+  </script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KKXJ8NHT"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
