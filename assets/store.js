@@ -57,7 +57,7 @@ const releases = [
     copy: ['The Sent From Above capsule includes the Most High tee, a concert-tee-inspired graphic with a crowd gathered at a portal. ATN shared the Most High and Guardian Angel campaigns in June 2024. The original posts credit Token for creative direction and styling, Garrett for photography and Liliana for styling assistance.'],
     media: [['guardian1.webp', 'Guardian Angel Tee beneath Los Angeles palm trees'], ['mosthigh1.webp', 'Most High Tee photographed against a sunset'], ['guardian2.webp', 'Guardian Angel campaign alternate view'], ['mosthigh2.webp', 'Most High campaign alternate view']],
     sources: [['Most High campaign on X', post('1803835269940154544')], ['Guardian Angel campaign on X', post('1805063770793996718')], ['Capsule listing at Zumiez', 'https://www.zumiez.com/above-the-norm-most-high-white-t-shirt.html']],
-    products: ['guardian-angel-tee', 'most-high-tee', 'sent-from-above-hoodie-black', 'sent-from-above-trucker-hat-black']
+    products: ['sent-from-above-trucker-hat-black']
   },
   {
     id: 'phone-home', name: 'Phone Home', date: '2014', type: 'First collection',
@@ -97,7 +97,7 @@ function card(product) {
 }
 
 function hydrateFeatured() {
-  const ids = ['my-mama-says-tee','sent-from-above-hoodie-black','retired-hoop-dream-sweats-black','badge-logo-dad-hat-blue'];
+  const ids = ['trippy-mind-tee-black','hazard-zip-up-yellow','convertible-hoop-dream-sweats-grey','badge-logo-dad-hat-blue'];
   $('#featured-products').innerHTML = ids.map(id => productIndex.get(id)).filter(Boolean).map(card).join('');
   $('[data-catalog-count]').textContent = PRODUCTS.length;
 }

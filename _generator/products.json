@@ -1,5 +1,422 @@
 [
   {
+    "id": "trippy-mind-tee-black",
+    "name": "Trippy Mind Tee",
+    "color": "Black",
+    "cat": "tops",
+    "type": "Tees",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 60.0,
+      "M": 60.0,
+      "L": 60.0,
+      "XL": 60.0,
+      "2XL": 60.0
+    },
+    "details": [
+      "Puff print front graphic"
+    ],
+    "images": [
+      "trippy-mind-tee-black-1.webp",
+      "trippy-mind-tee-black-2.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "trippy-mind-hoodie-black",
+    "name": "Trippy Mind Hoodie",
+    "color": "Black",
+    "cat": "tops",
+    "type": "Hoodies",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 100.0,
+      "M": 100.0,
+      "L": 100.0,
+      "XL": 100.0,
+      "2XL": 100.0
+    },
+    "details": [
+      "Pullover hoodie",
+      "Front graphic"
+    ],
+    "images": [
+      "trippy-mind-hoodie-black-1.webp",
+      "trippy-mind-hoodie-black-2.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "trippy-mind-sweatpants-black",
+    "name": "Trippy Mind Sweatpants",
+    "color": "Black",
+    "cat": "bottoms",
+    "type": "Sweatpants",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 100.0,
+      "M": 100.0,
+      "L": 100.0,
+      "XL": 100.0,
+      "2XL": 100.0
+    },
+    "details": [
+      "Drawcord hems: wear them open or cuffed",
+      "Leg graphic"
+    ],
+    "images": [
+      "trippy-mind-sweatpants-black-1.webp",
+      "trippy-mind-sweatpants-black-2.webp",
+      "trippy-mind-sweatpants-black-3.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "hazard-zip-up-yellow",
+    "name": "Hazard Zip Up",
+    "color": "Yellow",
+    "cat": "tops",
+    "type": "Hoodies",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 110.0,
+      "M": 110.0,
+      "L": 110.0,
+      "XL": 110.0,
+      "2XL": 110.0
+    },
+    "details": [
+      "Full-zip hoodie with front pockets",
+      "Distressed edges",
+      "Front and back graphics"
+    ],
+    "images": [
+      "hazard-zip-up-yellow-1.webp",
+      "hazard-zip-up-yellow-2.webp",
+      "hazard-zip-up-yellow-3.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "hazard-sweatpants-yellow",
+    "name": "Hazard Sweatpants",
+    "color": "Yellow",
+    "cat": "bottoms",
+    "type": "Sweatpants",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 100.0,
+      "M": 100.0,
+      "L": 100.0,
+      "XL": 100.0,
+      "2XL": 100.0
+    },
+    "details": [
+      "Wide-leg sweatpants with side pockets and a back pocket",
+      "Distressed hems",
+      "Front graphic"
+    ],
+    "images": [
+      "hazard-sweatpants-yellow-1.webp",
+      "hazard-sweatpants-yellow-2.webp",
+      "hazard-sweatpants-yellow-3.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "biohazard-tee",
+    "name": "Hazard Tee",
+    "color": "",
+    "cat": "tops",
+    "type": "Tees",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL"
+    ],
+    "prices": {
+      "S": 60.0,
+      "M": 60.0,
+      "L": 60.0,
+      "XL": 60.0,
+      "2XL": 60.0,
+      "3XL": 60.0
+    },
+    "details": [
+      "Material: 100% Premium Cotton",
+      "Details: 350 GSM Custom Cut + Sewn Tee, Custom Neck Tag",
+      "Fit: Order your usual size, or go up one size for a looser feel",
+      "Design(s): DTG Printed Design",
+      "Care: Cold machine wash; hang or low-heat dry"
+    ],
+    "images": [
+      "biohazard-tee-1.webp",
+      "biohazard-tee-2.webp",
+      "biohazard-tee-3.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "planet-hollywood-tee-red",
+    "name": "Planet Hollywood Tee",
+    "color": "Red",
+    "cat": "tops",
+    "type": "Tees",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 60.0,
+      "M": 60.0,
+      "L": 60.0,
+      "XL": 60.0,
+      "2XL": 60.0
+    },
+    "details": [
+      "Front graphic"
+    ],
+    "images": [
+      "planet-hollywood-tee-red-1.webp",
+      "planet-hollywood-tee-red-2.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "elevated-jersey-tee-blue",
+    "name": "Elevated Jersey Tee",
+    "color": "Blue",
+    "cat": "tops",
+    "type": "Tees",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "prices": {
+      "S": 60.0,
+      "M": 60.0,
+      "L": 60.0,
+      "XL": 60.0,
+      "2XL": 60.0
+    },
+    "details": [
+      "Jersey-style front and back over a white tee",
+      "Front and back design with number 77"
+    ],
+    "images": [
+      "elevated-jersey-tee-blue-1.webp",
+      "elevated-jersey-tee-blue-2.webp",
+      "elevated-jersey-tee-blue-3.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "too-cool-tee",
+    "name": "Too Cool Tee",
+    "color": "",
+    "cat": "tops",
+    "type": "Tees",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL"
+    ],
+    "prices": {
+      "S": 60.0,
+      "M": 60.0,
+      "L": 60.0,
+      "XL": 60.0,
+      "2XL": 60.0,
+      "3XL": 60.0
+    },
+    "details": [
+      "Material: 100% Premium Cotton",
+      "Details: 350 GSM Custom Cut + Sewn Tee, Custom Neck Tag",
+      "Fit: Order your usual size, or go up one size for a looser feel. Model is 5'7” wearing a Small",
+      "Design(s): DTG Printed Design",
+      "Care: Cold machine wash; hang or low-heat dry"
+    ],
+    "images": [
+      "too-cool-tee-1.webp",
+      "too-cool-tee-2.webp",
+      "too-cool-tee-3.webp",
+      "too-cool-tee-4.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "lord-protect-me-tee",
+    "name": "Lord Forgive Me Tee",
+    "color": "",
+    "cat": "tops",
+    "type": "Tees",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL"
+    ],
+    "prices": {
+      "S": 75.0,
+      "M": 75.0,
+      "L": 75.0,
+      "XL": 75.0,
+      "2XL": 75.0,
+      "3XL": 75.0
+    },
+    "details": [
+      "Material: 100% Premium Cotton",
+      "Details: 350 GSM Tee, 1\" Cropped, Custom Neck Tag",
+      "Fit: Cropped; one size up for regular length. Model is 5’9” wearing a Large",
+      "Design(s): High Quality DTG Prints",
+      "Durability: Lifetime Wash"
+    ],
+    "images": [
+      "lord-protect-me-tee-1.webp",
+      "lord-protect-me-tee-2.webp",
+      "lord-protect-me-tee-3.webp",
+      "lord-protect-me-tee-4.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
+    "id": "convertible-hoop-dream-sweats-grey",
+    "name": "Retired Hoop Dream Sweats 2.0",
+    "color": "Grey",
+    "cat": "bottoms",
+    "type": "Sweatpants",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL"
+    ],
+    "prices": {
+      "S": 125.0,
+      "M": 125.0,
+      "L": 125.0,
+      "XL": 125.0,
+      "2XL": 125.0,
+      "3XL": 125.0
+    },
+    "details": [
+      "Material: 100% Premium Cotton, 100% Athletic Mesh",
+      "Details: 320 GSM Sweatpants, Athletic Shorts Zipped Into Waistband, Zip Off Option To Wear As Shorts, Custom Waist Tags",
+      "Fit: Order your usual size, or go up one size for a baggier feel. Model is 5‘4” wearing a Medium",
+      "Design(s): High Quality Embroidery",
+      "Durability: Lifetime Wash"
+    ],
+    "images": [
+      "convertible-hoop-dream-sweats-grey-1.webp",
+      "convertible-hoop-dream-sweats-grey-2.webp",
+      "convertible-hoop-dream-sweats-grey-4.webp",
+      "convertible-hoop-dream-sweats-grey-3.webp",
+      "convertible-hoop-dream-sweats-grey-5.webp"
+    ],
+    "in_stock": true,
+    "gender": [
+      "men",
+      "women"
+    ],
+    "placeholder": false
+  },
+  {
     "id": "atn-angels-hoodie-sky-blue",
     "name": "ATN Angels Hoodie",
     "color": "Sky Blue",
@@ -296,47 +713,6 @@
     "placeholder": false
   },
   {
-    "id": "biohazard-tee",
-    "name": "Hazard Tee",
-    "color": "",
-    "cat": "tops",
-    "type": "Tees",
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL",
-      "3XL"
-    ],
-    "prices": {
-      "S": 60.0,
-      "M": 60.0,
-      "L": 60.0,
-      "XL": 60.0,
-      "2XL": 60.0,
-      "3XL": 60.0
-    },
-    "details": [
-      "Material: 100% Premium Cotton",
-      "Details: 350 GSM Custom Cut + Sewn Tee, Custom Neck Tag",
-      "Fit: Order your usual size, or go up one size for a looser feel",
-      "Design(s): DTG Printed Design",
-      "Care: Cold machine wash; hang or low-heat dry"
-    ],
-    "images": [
-      "biohazard-tee-1.webp",
-      "biohazard-tee-2.webp",
-      "biohazard-tee-3.webp"
-    ],
-    "in_stock": true,
-    "gender": [
-      "men",
-      "women"
-    ],
-    "placeholder": false
-  },
-  {
     "id": "my-mama-says-tee",
     "name": "My Mama Says Tee",
     "color": "",
@@ -367,266 +743,6 @@
       "my-mama-says-tee-1.webp",
       "my-mama-says-tee-2.webp",
       "my-mama-says-tee-3.webp"
-    ],
-    "in_stock": true,
-    "gender": [
-      "men",
-      "women"
-    ],
-    "placeholder": false
-  },
-  {
-    "id": "too-cool-tee",
-    "name": "Too Cool Tee",
-    "color": "",
-    "cat": "tops",
-    "type": "Tees",
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL",
-      "3XL"
-    ],
-    "prices": {
-      "S": 60.0,
-      "M": 60.0,
-      "L": 60.0,
-      "XL": 60.0,
-      "2XL": 60.0,
-      "3XL": 60.0
-    },
-    "details": [
-      "Material: 100% Premium Cotton",
-      "Details: 350 GSM Custom Cut + Sewn Tee, Custom Neck Tag",
-      "Fit: Order your usual size, or go up one size for a looser feel. Model is 5'7” wearing a Small",
-      "Design(s): DTG Printed Design",
-      "Care: Cold machine wash; hang or low-heat dry"
-    ],
-    "images": [
-      "too-cool-tee-1.webp",
-      "too-cool-tee-2.webp",
-      "too-cool-tee-3.webp",
-      "too-cool-tee-4.webp"
-    ],
-    "in_stock": true,
-    "gender": [
-      "men",
-      "women"
-    ],
-    "placeholder": false
-  },
-  {
-    "id": "lord-protect-me-tee",
-    "name": "Lord Forgive Me Tee",
-    "color": "",
-    "cat": "tops",
-    "type": "Tees",
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL",
-      "3XL"
-    ],
-    "prices": {
-      "S": 75.0,
-      "M": 75.0,
-      "L": 75.0,
-      "XL": 75.0,
-      "2XL": 75.0,
-      "3XL": 75.0
-    },
-    "details": [
-      "Material: 100% Premium Cotton",
-      "Details: 350 GSM Tee, 1\" Cropped, Custom Neck Tag",
-      "Fit: Cropped; one size up for regular length. Model is 5’9” wearing a Large",
-      "Design(s): High Quality DTG Prints",
-      "Durability: Lifetime Wash"
-    ],
-    "images": [
-      "lord-protect-me-tee-1.webp",
-      "lord-protect-me-tee-2.webp",
-      "lord-protect-me-tee-3.webp",
-      "lord-protect-me-tee-4.webp"
-    ],
-    "in_stock": true,
-    "gender": [
-      "men",
-      "women"
-    ],
-    "placeholder": false
-  },
-  {
-    "id": "elevated-jersey-tee-blue",
-    "name": "Elevated Jersey Tee",
-    "color": "Blue",
-    "cat": "tops",
-    "type": "Tees",
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL"
-    ],
-    "prices": {
-      "S": 60.0,
-      "M": 60.0,
-      "L": 60.0,
-      "XL": 60.0,
-      "2XL": 60.0
-    },
-    "details": [
-      "Jersey-style front and back over a white tee",
-      "Front and back design with number 77"
-    ],
-    "images": [
-      "elevated-jersey-tee-blue-1.webp",
-      "elevated-jersey-tee-blue-2.webp",
-      "elevated-jersey-tee-blue-3.webp"
-    ],
-    "in_stock": true,
-    "gender": [
-      "men",
-      "women"
-    ],
-    "placeholder": false
-  },
-  {
-    "id": "planet-hollywood-tee-red",
-    "name": "Planet Hollywood Tee",
-    "color": "Red",
-    "cat": "tops",
-    "type": "Tees",
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL"
-    ],
-    "prices": {
-      "S": 60.0,
-      "M": 60.0,
-      "L": 60.0,
-      "XL": 60.0,
-      "2XL": 60.0
-    },
-    "details": [
-      "Front graphic"
-    ],
-    "images": [
-      "planet-hollywood-tee-red-1.webp",
-      "planet-hollywood-tee-red-2.webp"
-    ],
-    "in_stock": true,
-    "gender": [
-      "men",
-      "women"
-    ],
-    "placeholder": false
-  },
-  {
-    "id": "trippy-mind-tee-black",
-    "name": "Trippy Mind Tee",
-    "color": "Black",
-    "cat": "tops",
-    "type": "Tees",
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL"
-    ],
-    "prices": {
-      "S": 60.0,
-      "M": 60.0,
-      "L": 60.0,
-      "XL": 60.0,
-      "2XL": 60.0
-    },
-    "details": [
-      "Puff print front graphic"
-    ],
-    "images": [
-      "trippy-mind-tee-black-1.webp",
-      "trippy-mind-tee-black-2.webp"
-    ],
-    "in_stock": true,
-    "gender": [
-      "men",
-      "women"
-    ],
-    "placeholder": false
-  },
-  {
-    "id": "trippy-mind-hoodie-black",
-    "name": "Trippy Mind Hoodie",
-    "color": "Black",
-    "cat": "tops",
-    "type": "Hoodies",
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL"
-    ],
-    "prices": {
-      "S": 100.0,
-      "M": 100.0,
-      "L": 100.0,
-      "XL": 100.0,
-      "2XL": 100.0
-    },
-    "details": [
-      "Pullover hoodie",
-      "Front graphic"
-    ],
-    "images": [
-      "trippy-mind-hoodie-black-1.webp",
-      "trippy-mind-hoodie-black-2.webp"
-    ],
-    "in_stock": true,
-    "gender": [
-      "men",
-      "women"
-    ],
-    "placeholder": false
-  },
-  {
-    "id": "hazard-zip-up-yellow",
-    "name": "Hazard Zip Up",
-    "color": "Yellow",
-    "cat": "tops",
-    "type": "Hoodies",
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL"
-    ],
-    "prices": {
-      "S": 110.0,
-      "M": 110.0,
-      "L": 110.0,
-      "XL": 110.0,
-      "2XL": 110.0
-    },
-    "details": [
-      "Full-zip hoodie with front pockets",
-      "Distressed edges",
-      "Front and back graphics"
-    ],
-    "images": [
-      "hazard-zip-up-yellow-1.webp",
-      "hazard-zip-up-yellow-2.webp",
-      "hazard-zip-up-yellow-3.webp"
     ],
     "in_stock": true,
     "gender": [
@@ -971,122 +1087,6 @@
       "retired-hoop-dream-sweats-camo-1.webp",
       "retired-hoop-dream-sweats-camo-2.webp",
       "retired-hoop-dream-sweats-camo-3.webp"
-    ],
-    "in_stock": true,
-    "gender": [
-      "men",
-      "women"
-    ],
-    "placeholder": false
-  },
-  {
-    "id": "convertible-hoop-dream-sweats-grey",
-    "name": "Retired Hoop Dream Sweats 2.0",
-    "color": "Grey",
-    "cat": "bottoms",
-    "type": "Sweatpants",
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL",
-      "3XL"
-    ],
-    "prices": {
-      "S": 125.0,
-      "M": 125.0,
-      "L": 125.0,
-      "XL": 125.0,
-      "2XL": 125.0,
-      "3XL": 125.0
-    },
-    "details": [
-      "Material: 100% Premium Cotton, 100% Athletic Mesh",
-      "Details: 320 GSM Sweatpants, Athletic Shorts Zipped Into Waistband, Zip Off Option To Wear As Shorts, Custom Waist Tags",
-      "Fit: Order your usual size, or go up one size for a baggier feel. Model is 5‘4” wearing a Medium",
-      "Design(s): High Quality Embroidery",
-      "Durability: Lifetime Wash"
-    ],
-    "images": [
-      "convertible-hoop-dream-sweats-grey-1.webp",
-      "convertible-hoop-dream-sweats-grey-2.webp",
-      "convertible-hoop-dream-sweats-grey-4.webp",
-      "convertible-hoop-dream-sweats-grey-3.webp",
-      "convertible-hoop-dream-sweats-grey-5.webp"
-    ],
-    "in_stock": true,
-    "gender": [
-      "men",
-      "women"
-    ],
-    "placeholder": false
-  },
-  {
-    "id": "hazard-sweatpants-yellow",
-    "name": "Hazard Sweatpants",
-    "color": "Yellow",
-    "cat": "bottoms",
-    "type": "Sweatpants",
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL"
-    ],
-    "prices": {
-      "S": 100.0,
-      "M": 100.0,
-      "L": 100.0,
-      "XL": 100.0,
-      "2XL": 100.0
-    },
-    "details": [
-      "Wide-leg sweatpants with side pockets and a back pocket",
-      "Distressed hems",
-      "Front graphic"
-    ],
-    "images": [
-      "hazard-sweatpants-yellow-1.webp",
-      "hazard-sweatpants-yellow-2.webp",
-      "hazard-sweatpants-yellow-3.webp"
-    ],
-    "in_stock": true,
-    "gender": [
-      "men",
-      "women"
-    ],
-    "placeholder": false
-  },
-  {
-    "id": "trippy-mind-sweatpants-black",
-    "name": "Trippy Mind Sweatpants",
-    "color": "Black",
-    "cat": "bottoms",
-    "type": "Sweatpants",
-    "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL"
-    ],
-    "prices": {
-      "S": 100.0,
-      "M": 100.0,
-      "L": 100.0,
-      "XL": 100.0,
-      "2XL": 100.0
-    },
-    "details": [
-      "Drawcord hems: wear them open or cuffed",
-      "Leg graphic"
-    ],
-    "images": [
-      "trippy-mind-sweatpants-black-1.webp",
-      "trippy-mind-sweatpants-black-2.webp",
-      "trippy-mind-sweatpants-black-3.webp"
     ],
     "in_stock": true,
     "gender": [

@@ -40,7 +40,7 @@ const additionalReleases = [
     copy:['Inhale Exhale pairs a screen-printed zip jacket with sweats in the same brown colorway. The original brand records the jacket in its tops collection. The front and back product frames show how the graphic is placed across the two pieces.'],
     media:[['products/inhale-exhale-full-zip-jacket-brown-1.webp','Inhale Exhale brown full-zip jacket'],['products/inhale-exhale-sweats-brown-1.webp','Inhale Exhale brown sweatpants'],['products/inhale-exhale-full-zip-jacket-brown-2.webp','Additional view of the Inhale Exhale jacket']],
     sources:[['Original ATN tops collection','https://www.abovethenorm.co/collections/tops']],
-    products:['inhale-exhale-full-zip-jacket-brown','inhale-exhale-sweats-brown']
+    products:['inhale-exhale-sweats-brown']
   },
   {
     id:'hoop-dream', name:'Hoop Dream', date:'Undated', type:'Design series',
@@ -57,6 +57,6 @@ const additionalReleases = [
     media:[['press-canvas.jpg','RJ “Token” Harris photographed for CanvasRebel',true]],
     credit:'Interview portrait by Austin “Irrelevant” Smith, edited by Travis Baker.',
     sources:[['Token’s CanvasRebel interview','https://canvasrebel.com/meet-rj-token-harris/'],['Above The Norm at Zumiez','https://www.zumiez.com/brands/above-the-norm'],['Adoption Center tee at Zumiez','https://www.zumiez.com/above-the-norm-adoption-center-black-t-shirt.html']],
-    products:['adoption-center-tee-black','norm-splatter-tee','wing-tee-white']
+    products:[]
   }
 ];
