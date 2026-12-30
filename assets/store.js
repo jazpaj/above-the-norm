@@ -97,7 +97,7 @@ function card(product) {
 }
 
 function hydrateFeatured() {
-  const ids = ['trippy-mind-tee-black','hazard-zip-up-yellow','convertible-hoop-dream-sweats-grey','badge-logo-dad-hat-blue'];
+  const ids = ['hazard-zip-up-yellow','hazard-sweatpants-yellow','trippy-mind-hoodie-black','trippy-mind-sweatpants-black'];
   $('#featured-products').innerHTML = ids.map(id => productIndex.get(id)).filter(Boolean).map(card).join('');
   $('[data-catalog-count]').textContent = PRODUCTS.length;
 }
